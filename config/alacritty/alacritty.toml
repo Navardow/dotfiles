@@ -1,18 +1,23 @@
 [general]
 import = [
-    "~/.dotfiles/config/alacritty/themes/alacritty-theme/themes/dracula_plus.toml"
+    # old theme: "~/.dotfiles/config/alacritty/themes/alacritty-theme/themes/dracula_plus.toml"
+    "~/.dotfiles/config/alacritty/themes/cyberpunk.toml"
 ]
 
 [window]
-decorations="None"
-opacity=0.9
+decorations = "None"
+opacity = 0.80
+blur = true
+padding = { x = 16, y = 12 }
 
 [font]
 size = 14
+normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+bold = { family = "JetBrainsMono Nerd Font", style = "ExtraBold" }
 
-[colors.primary]
-background = "#000000"
-foreground = "#ffffff"
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
 
 [[keyboard.bindings]]
 key = "Return"

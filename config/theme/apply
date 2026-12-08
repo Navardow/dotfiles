@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Render every template in templates/ with palette.sh and write it where `targets` says.
+# Usage: ./apply            (then reload apps: waybar reloads itself here; open a new terminal/fuzzel)
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+config="$(dirname "$here")"
+# shellcheck source=palette.sh
+source "$here/palette.sh"
+vars=$(grep -oE '^[a-z_]+=' "$here/palette.sh" | tr -d '=')
+
+while read -r tpl out; do
+    [[ -z "$tpl" || "$tpl" == \#* ]] && continue
+    content=$(<"$here/templates/$tpl")
+    for v in $vars; do
+        content=${content//@$v@/${!v}}
+    done
+    if grep -qoE '@[a-z_]+@' <<<"$content"; then
+        echo "apply: $tpl uses unknown colors: $(grep -oE '@[a-z_]+@' <<<"$content" | sort -u | tr '\n' ' ')" >&2
+        exit 1
+    fi
+    printf '%s\n' "$content" > "$config/$out"
+    echo "wrote $out"
+done < "$here/targets"
+
+pkill -SIGUSR2 -x waybar 2>/dev/null && echo "reloaded waybar" || true

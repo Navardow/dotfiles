@@ -1,0 +1,5 @@
+# template -> output (relative to ~/.dotfiles/config). One per line.
+alacritty.toml      alacritty/themes/cyberpunk.toml
+fuzzel.ini          fuzzel/themes/cyberpunk.ini
+waybar-palette.css  waybar/styles/palette.css
+nvim.lua            nvim/colors/cyberpunk.lua
