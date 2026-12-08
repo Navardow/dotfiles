@@ -540,7 +540,8 @@ private:
         std::strftime(when, sizeof when, "%A %d %B, %H:%M", std::localtime(&t));
         queue(std::string("[desktop check-in] ") + when + " (" + why + "). This message comes from the desktop panel, "
               "not the user. Look at what matters to them right now: your memories of them, their files in ~/Assistant "
-              "(planners, school), unread or important email, deadlines and plans coming up, anything wrong with the "
+              "(planners, school), Brightspace (get_upcoming_deadlines for the current term's courses, new announcements; add "
+              "a followups.txt reminder for any new due date), unread or important email, deadlines and plans coming up, anything wrong with the "
               "computer. If something is worth telling them, write it as one short message to them (no preamble about "
               "checking in). If nothing is worth interrupting them for, reply with exactly NOTHING.");
     }
