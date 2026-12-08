@@ -1,7 +1,5 @@
 {
-  "theme": "auto",
   "permissions": {
-    "defaultMode": "default",
     "allow": [
       "Bash(pwd)",
       "Bash(ls)",
@@ -54,42 +52,34 @@
       "Bash(systemctl is-active *)",
       "Bash(journalctl *)"
     ],
-    "deny": [
-      "Bash(git commit)",
-      "Bash(git commit *)",
-      "Bash(git add)",
-      "Bash(git add *)",
-      "Bash(git stage)",
-      "Bash(git stage *)",
-      "Bash(git -C * commit)",
-      "Bash(git -C * commit *)",
-      "Bash(git -C * add)",
-      "Bash(git -C * add *)",
-      "Bash(git -C * stage)",
-      "Bash(git -C * stage *)",
-      "Bash(git rm *)",
-      "Bash(git mv *)",
-      "Bash(git -C * rm *)",
-      "Bash(git -C * mv *)",
-      "Bash(git push)",
-      "Bash(git push *)",
-      "Bash(git -C * push)",
-      "Bash(git -C * push *)"
-    ],
-    "ask": [
-      "Edit",
-      "Write",
-      "NotebookEdit"
-    ]
+    "defaultMode": "auto"
   },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/block-shell-writes.sh" }
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/block-shell-writes.sh"
+          }
         ]
       }
     ]
-  }
+  },
+  "enabledPlugins": {
+    "frontend-design@anthropic-plugin-directory": true
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 400000
+    }
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "theme": "auto",
+  "autoCompactEnabled": false
 }

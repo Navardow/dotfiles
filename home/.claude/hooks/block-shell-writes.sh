@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook: make Claude ask for approval before Bash commands that write
 # files or hide other commands. Only affects Claude's tool calls, not your own shell.
-# Skipped in auto mode; git commit/stage stay blocked by the deny rules in settings.json.
+# Skipped in auto mode.
 input=$(cat)
 [[ $(jq -r '.permission_mode // ""' <<<"$input") == auto ]] && exit 0
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")

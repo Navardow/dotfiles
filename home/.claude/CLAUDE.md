@@ -1,7 +1,4 @@
 # Global rules
 
-- Never run `git commit` in any form (including `git -C ... commit`, chained commands, or amend). Leave committing to me.
-- Never run `git push` in any form (including `git -C ... push` or force pushes). Leave pushing to me.
-- Never stage changes (`git add`, `git stage`, `git commit -a`, `git add -p`, etc.). Leave the index to me.
-- Before changing any file, show me the proposed change (diff or full new content) and wait for my approval. This applies equally to changes made through shell commands (`sed -i`, `echo >`, `tee`, etc.): show me what they will change before running them.
-- These rules are about keeping me informed, not limiting what you can do. Use any tool or approach that fits the task; just get my approval first for file changes.
+- No AI attribution in git, ever. Commit messages, PR titles and bodies, tags and code comments must not mention Claude, Claude Code, Anthropic or AI assistance: no `Co-Authored-By: Claude` trailers, no "Generated with Claude Code" lines, no session links. Commits go out under my name only, written like I wrote them. (Why: I'm job hunting, and AI credit on my repos would make people think I didn't do my own learning projects myself.)
+- Otherwise, git is open: stage, commit and push when it fits the task.
