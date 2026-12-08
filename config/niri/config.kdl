@@ -338,13 +338,16 @@ layout {
 // See the binds section below for more spawn examples.
 
 // This line starts waybar, a commonly used bar for Wayland compositors.
-// wallpaper first, and straight through swaybg: `waypaper --restore` takes about a second longer
-spawn-sh-at-startup "~/.config/waypaper/wallpaper.sh --set"
+// wallpaper first: our own (config/wallpaper), with the desktop stats drawn into it
+spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP"
+spawn-sh-at-startup "~/.dotfiles/config/wallpaper/wallpaper"
+// Claude as a desktop assistant: Mod+A opens its panel (config/assistant)
+spawn-sh-at-startup "~/.dotfiles/config/assistant/assistant"
 spawn-at-startup "waybar"
 spawn-at-startup "mako"
 spawn-at-startup "blueman-applet"
-spawn-sh-at-startup "python3 ~/.dotfiles/config/waybar/scripts/volume-popup.py"
-spawn-sh-at-startup "python3 ~/.dotfiles/config/waybar/scripts/spotify-popup.py"
+spawn-sh-at-startup "~/.dotfiles/config/waybar/scripts/volume-popup"
+spawn-sh-at-startup "~/.dotfiles/config/waybar/scripts/spotify-popup"
 spawn-at-startup "swayidle" "-w" "timeout" "300" "~/.config/hypr/lock.sh -f" "timeout" "900" "systemctl suspend-then-hibernate || systemctl suspend" "before-sleep" "~/.config/hypr/lock.sh -f"
 
 
@@ -380,6 +383,50 @@ animations {
 
     // Slow down all animations by this factor. Values below 1 speed them up instead.
     // slowdown 0.8
+
+    // everything is off (above). Remove `off` to bring back the cyberpunk set below:
+    // windows glitch in and dissolve out; everything else on quick springs
+    workspace-switch {
+        spring damping-ratio=0.5 stiffness=1100 epsilon=0.0001
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.5 stiffness=1100 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.8 stiffness=800 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=0.9 stiffness=900 epsilon=0.0001
+    }
+
+    // instant: windows just appear
+    window-open {
+        off
+    }
+
+    // digital dissolve: breaks into blocks that blink out, each flashing cyan as it goes
+    window-close {
+        duration-ms 320
+        curve "ease-out-quad"
+        custom-shader r"
+            float hash2(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233)) + niri_random_seed * 43.17) * 43758.5453); }
+
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                vec3 t = niri_geo_to_tex * coords_geo;
+                vec4 c = texture2D(niri_tex, t.st);
+                float p = niri_clamped_progress;
+
+                // ~18 px blocks
+                vec2 block = floor(coords_geo.xy * size_geo.xy / 18.0);
+                float r = hash2(block);
+                float gone = step(r, p * 1.1);
+                float flash = (1.0 - smoothstep(0.0, 0.12, p * 1.1 - r)) * gone;
+
+                vec4 cyan = vec4(0.0, 0.94, 1.0, 1.0) * c.a;
+                return mix(c * (1.0 - gone), cyan * 0.9, flash) * (1.0 - p * 0.3);
+            }
+        "
+    }
 }
 
 // Window rules
@@ -439,12 +486,12 @@ window-rule {
     open-on-workspace ""
 }
 
-// waypaper (Mod+P) pops up as a floating window; niri centers new floating windows
+// the wallpaper picker (Mod+P) pops up as a floating window; niri centers new floating windows
 window-rule {
-    match app-id="^waypaper$"
+    match app-id="^wallpaper-picker$"
     open-floating true
-    default-column-width { fixed 820; }
-    default-window-height { fixed 600; }
+    default-column-width { fixed 1080; }
+    default-window-height { fixed 700; }
 }
 
 // htop / sensors windows opened from the waybar stats modules
@@ -500,7 +547,8 @@ binds {
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock" { spawn-sh "~/.config/hypr/lock.sh"; }
-    Mod+P hotkey-overlay-title="Run an Application: waypaper" { spawn "waypaper"; }
+    Mod+P hotkey-overlay-title="Pick a Wallpaper" { spawn-sh "~/.dotfiles/config/wallpaper/wallpaper pick"; }
+    Mod+A hotkey-overlay-title="Ask Claude" { spawn-sh "~/.dotfiles/config/assistant/assistant toggle"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
