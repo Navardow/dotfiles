@@ -1,8 +1,8 @@
 #!/bin/bash
-# Lock the screen with hyprlock over the current waypaper wallpaper (swaylock if hyprlock is missing).
+# Lock the screen with hyprlock over the current wallpaper (swaylock if hyprlock is missing).
 # -f: return once the lock is up instead of when it's unlocked (for swayidle).
 
-wallpaper=$(~/.config/waypaper/wallpaper.sh)
+wallpaper=$(~/.dotfiles/config/wallpaper/wallpaper get)
 
 if ! command -v hyprlock > /dev/null; then
     [[ -f $wallpaper ]] && exec swaylock --image "$wallpaper" "$@"

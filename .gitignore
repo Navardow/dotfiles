@@ -1,1 +1,10 @@
 __pycache__/
+# built from config/waybar/scripts/*.cpp (make -C config/waybar/scripts)
+/config/waybar/scripts/volume-popup
+/config/waybar/scripts/spotify-popup
+/config/waybar/scripts/bluetooth-menu
+/config/waybar/scripts/notifications
+# built from config/wallpaper/wallpaper.cpp (make -C config/wallpaper)
+/config/wallpaper/wallpaper
+# built from config/assistant/assistant.cpp (make -C config/assistant)
+/config/assistant/assistant

@@ -14,23 +14,25 @@ fi
 
 packages=(
     # niri session and what it starts / binds
-    niri waybar mako fuzzel alacritty swayidle swaybg brightnessctl
+    niri waybar mako fuzzel alacritty swayidle brightnessctl
     # lock screen (hypr/lock.sh); swaylock is the fallback
     hyprlock swaylock
     # wifi/bluetooth are waybar modules; nm-connection-editor backs "Edit connections" in the wifi picker
     networkmanager nm-connection-editor bluez blueman
-    # audio: volume keys, waybar volume icon + popup (scripts/volume-popup.py), mixer on right-click
+    # audio: volume keys, waybar volume icon + popup (scripts/volume-popup.cpp), mixer on right-click
     pipewire pipewire-pulse wireplumber libpulse pavucontrol
-    python python-gobject gtk3 gtk-layer-shell
+    # the waybar helpers in config/waybar/scripts are C++, built below (base-devel brings the compiler)
+    gtkmm3 gtk-layer-shell curl json-glib
     # apps with their own niri workspace (window rules in config/niri/config.kdl)
     firefox discord
-    # spotify: the app, and playerctl for the waybar mpris module + popup (scripts/spotify-popup.py)
+    # spotify: the app, and playerctl for the waybar mpris module + popup (scripts/spotify-popup.cpp)
     spotify-launcher playerctl
     # waybar stats and network module clicks
     htop lm_sensors networkmanager-dmenu
-    # fonts: bar text, Material Symbols Rounded for every waybar/popup icon, and the default
+    # fonts: bar/popup text (JetBrains Mono, cyberpunk theme; monospace also keeps the notification
+    # ticker one width), Material Symbols Rounded for every waybar/popup icon, and the default
     # monospace font (alacritty and fuzzel don't set one)
-    ttf-ubuntu-nerd ttf-material-symbols-variable noto-fonts
+    ttf-jetbrains-mono-nerd ttf-ubuntu-nerd ttf-material-symbols-variable noto-fonts
     # GTK settings (config/gtk-3.0, gtk-4.0): Papirus-Dark icons (tray app icons), Adwaita Sans font
     papirus-icon-theme adwaita-fonts
     # secret storage for app logins (spotify, discord, browsers); ly's PAM config creates and
@@ -50,7 +52,6 @@ packages=(
     interception-caps2esc
 )
 aur_packages=(
-    waypaper
     # mako notification font
     cozette-otb
     # neovim: typescript LSP and prettier daemon
@@ -131,9 +132,16 @@ else
     echo "nvim config submodule failed; run: git -C $DOTFILES submodule update --init"
 fi
 
-#waypaper rewrites its config.ini whenever you pick a wallpaper; keep those per-machine changes out of git.
-#(skip-worktree is local to each clone, so it has to be set here rather than committed)
-git -C "$DOTFILES" update-index --skip-worktree config/waypaper/config.ini 2>> "$log_file"
+#waybar helpers (volume/spotify popups, bluetooth menu, notifications), the wallpaper (with the
+#desktop stats) and the desktop assistant are C++; waybar and niri run the built binaries
+for dir in waybar/scripts wallpaper assistant; do
+    if make -C "$DOTFILES/config/$dir" 2>> "$log_file"; then
+        echo "config/$dir built"
+    else
+        echo "config/$dir build failed, see $log_file"
+    fi
+done
+
 
 #stow (-R restows, so this also picks up config dirs added since the last run).
 #gtk dirs are created first so only settings.ini gets linked; otherwise stow links the whole dir
