@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# ts: make / jump to tmux sessions fast, and drive coding agents running in them.
+#
+# sessions
+#   ts                         list sessions (agents marked, with their state)
+#   ts NAME [DIR] [-- CMD]     create NAME (in DIR, default the current folder) if missing, then attach
+#                              (switches client if you're already inside tmux). CMD runs in its first window.
+#   ts -d NAME [DIR] [-- CMD]  create only, stay detached
+#   ts -o NAME [DIR] [-- CMD]  create, then open it in a new Alacritty window
+#   ts -k NAME                 kill NAME
+#
+# agents (default agent: claude; set TS_AGENT or pass CMD after --)
+#   ts agent NAME [DIR] [-- CMD]   start an agent session (detached) and mark it as an agent
+#   ts send NAME TEXT...           type TEXT into it and press Enter (multi-line safe)
+#   ts keys NAME KEY...            press raw keys: Enter Escape C-c Up Down Tab 1 y ... (tmux key names)
+#   ts read NAME [LINES]           print the last LINES of its screen (default 60)
+#   ts state NAME                  working | approval | idle | exited
+#   ts wait NAME [SECONDS]         block until it stops working (default 600 s); prints the final state
+#   ts approve NAME [CHOICE]       answer a permission prompt (default 1 = yes)
+#   ts stop NAME                   interrupt it (Escape)
+set -euo pipefail
+
+AGENT=${TS_AGENT:-claude}
+
+die() { echo "ts: $*" >&2; exit 1; }
+need() { tmux has-session -t "=$1" 2>/dev/null || die "no session '$1'"; }
+clean() { local n=${1//[.:]/-}; echo "$n"; }
+pane() { echo "=$1:"; } # first window's active pane of session $1
+
+screen() { tmux capture-pane -p -J -t "$(pane "$1")" -S "-${2:-60}"; }
+
+state() {
+    local s=$1 info dead pid
+    info=$(tmux display -p -t "$(pane "$s")" '#{pane_dead} #{pane_pid}' 2>/dev/null || echo "1 0")
+    read -r dead pid <<<"$info"
+    [[ $dead == 1 ]] && { echo exited; return; }
+    # the agent runs under a shell ("CMD; exec $SHELL"): it's alive while that shell has a child
+    if [[ -n $(tmux show -t "$s" -qv @agent 2>/dev/null) ]]; then
+        pgrep -P "$pid" >/dev/null || { echo exited; return; }
+    fi
+    local tail; tail=$(screen "$s" 25)
+    if grep -qE 'Do you want to|Do you trust|Enter to confirm|❯ *1\. *Yes|\(y/n\)|\[y/N\]|Allow .*\?' <<<"$tail"; then echo approval
+    elif grep -qiE 'esc to interrupt|ctrl\+c to interrupt' <<<"$tail"; then echo working
+    else echo idle; fi
+}
+
+make_session() { # name dir cmd...
+    local name=$1 dir=$2; shift 2
+    tmux has-session -t "=$name" 2>/dev/null && return 0
+    if [[ $# -gt 0 ]]; then tmux new-session -d -s "$name" -c "$dir" "$*; exec $SHELL"
+    else tmux new-session -d -s "$name" -c "$dir"; fi
+}
+
+parse_dir_cmd() { # sets dir and cmd[] from "[DIR] [-- CMD...]"
+    dir=$PWD
+    if [[ $# -gt 0 && $1 != -- ]]; then dir=$(realpath -- "${1/#\~/$HOME}"); shift; fi
+    [[ ${1:-} == -- ]] && shift
+    cmd=("$@")
+    [[ -d $dir ]] || die "no such folder: $dir"
+}
+
+list() {
+    tmux ls >/dev/null 2>&1 || { echo "no tmux sessions"; return; }
+    tmux ls -F '#{session_name}' 2>/dev/null | while read -r s; do
+        local mark; mark=$(tmux show -t "$s" -qv @agent 2>/dev/null || true)
+        local path; path=$(tmux display -p -t "$(pane "$s")" '#{pane_current_path}')
+        if [[ -n $mark ]]; then printf '%-20s %-9s %-8s %s\n' "$s" "$mark" "$(state "$s")" "${path/#$HOME/\~}"
+        else printf '%-20s %-9s %-8s %s\n' "$s" "-" "" "${path/#$HOME/\~}"; fi
+    done
+}
+
+cmd_=${1:-}
+case $cmd_ in
+    "") list; exit ;;
+    -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+    -k) tmux kill-session -t "=${2:?ts -k NAME}"; exit ;;
+
+    agent)
+        name=$(clean "${2:?ts agent NAME [DIR] [-- CMD]}"); shift 2
+        parse_dir_cmd "$@"
+        [[ ${#cmd[@]} -eq 0 ]] && cmd=("$AGENT")
+        make_session "$name" "$dir" "${cmd[@]}"
+        tmux set -t "$name" @agent "${cmd[0]##*/}"
+        echo "agent '$name' (${cmd[*]}) in ${dir/#$HOME/\~}"
+        exit ;;
+    send)
+        name=$(clean "${2:?ts send NAME TEXT}"); shift 2; need "$name"
+        text="$*"; [[ -z $text ]] && text=$(cat) # or from stdin
+        buf="ts-$$"
+        printf '%s' "$text" | tmux load-buffer -b "$buf" -
+        tmux paste-buffer -p -d -b "$buf" -t "$(pane "$name")" # bracketed paste: newlines don't submit early
+        sleep 0.3
+        tmux send-keys -t "$(pane "$name")" Enter
+        exit ;;
+    keys)
+        name=$(clean "${2:?ts keys NAME KEY...}"); shift 2; need "$name"
+        tmux send-keys -t "$(pane "$name")" "$@"; exit ;;
+    read)
+        name=$(clean "${2:?ts read NAME [LINES]}"); need "$name"
+        screen "$name" "${3:-60}" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; exit ;;
+    state)
+        name=$(clean "${2:?ts state NAME}"); need "$name"; state "$name"; exit ;;
+    wait)
+        name=$(clean "${2:?ts wait NAME [SECONDS]}"); need "$name"
+        end=$((SECONDS + ${3:-600})); sleep 1.5
+        while :; do
+            st=$(state "$name")
+            [[ $st != working ]] && { echo "$st"; exit; }
+            (( SECONDS >= end )) && { echo "still working (timed out)"; exit 2; }
+            sleep 2
+        done ;;
+    approve)
+        name=$(clean "${2:?ts approve NAME [CHOICE]}"); need "$name"
+        [[ $(state "$name") == approval ]] || die "'$name' isn't asking for anything"
+        tmux send-keys -t "$(pane "$name")" "${3:-1}"
+        sleep 0.2
+        [[ ${3:-1} =~ ^[0-9]$ ]] || tmux send-keys -t "$(pane "$name")" Enter
+        exit ;;
+    stop)
+        name=$(clean "${2:?ts stop NAME}"); need "$name"
+        tmux send-keys -t "$(pane "$name")" Escape; exit ;;
+esac
+
+# plain sessions
+mode=attach
+case $cmd_ in
+    -d) mode=detach; shift ;;
+    -o) mode=open; shift ;;
+esac
+name=$(clean "${1:?usage: ts [-d|-o] NAME [DIR] [-- CMD]  (ts -h for all)}"); shift
+parse_dir_cmd "$@"
+make_session "$name" "$dir" "${cmd[@]}"
+
+case $mode in
+    detach) echo "tmux session '$name' ready (${dir/#$HOME/\~})" ;;
+    open) setsid -f alacritty -e tmux attach-session -t "=$name" >/dev/null 2>&1 ;;
+    attach)
+        if [[ -n ${TMUX:-} ]]; then tmux switch-client -t "=$name"
+        else exec tmux attach-session -t "=$name"; fi ;;
+esac
