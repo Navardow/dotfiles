@@ -16,7 +16,7 @@
         "dynamic-len": 40,
         "tooltip-format": "{title}\n{artist} · {album}\n{position} / {length}",
         // left-click opens the popup; middle-click play/pause; scroll changes track
-        "on-click": "python3 ~/.dotfiles/config/waybar/scripts/spotify-popup.py toggle",
+        "on-click": "~/.dotfiles/config/waybar/scripts/spotify-popup toggle",
         "on-click-middle": "playerctl -p spotify play-pause",
         "on-click-right": "playerctl -p spotify next",
         "on-scroll-up": "playerctl -p spotify next",

@@ -2,9 +2,9 @@
 #network {
     margin: 0 0 0 10px;
     padding: 0;
-    color: #aaaaaa;
+    color: @cyan;
 }
 
 #network.disconnected {
-    color: red;
+    color: @orange;
 }

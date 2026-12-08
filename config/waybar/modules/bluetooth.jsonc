@@ -12,6 +12,6 @@
         "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
         // left-click opens/closes the device manager, right-click shows blueman-applet's menu
         "on-click": "pkill -x blueman-manager || blueman-manager",
-        "on-click-right": "~/.dotfiles/config/waybar/scripts/bluetooth-menu.py"
+        "on-click-right": "~/.dotfiles/config/waybar/scripts/bluetooth-menu"
     }
 }

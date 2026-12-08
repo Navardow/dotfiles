@@ -1,29 +1,27 @@
-#traybox {
-    margin: 3px 5px;
-    padding: 0 8px;
-    background-color: #1a1a1a;
-    border: 1px solid #3a3a3a;
-    border-radius: 10px;
-}
-
+/* the tray, notifications, bluetooth, wifi and volume: one section (group/traybox) */
 #tray {
     margin: 0;
     padding: 0;
 }
 
 #tray menu {
-    background-color: black;
+    background-color: rgba(8, 6, 26, 0.96);
+    border: 1px solid @cyan;
+    color: @text;
 }
 
+/* the unread ticker text is colored and set in a monospace font by scripts/notifications.cpp
+   (TICKER_COLOR), so the sliding text keeps the section one width */
 #custom-notifications {
-    margin-left: 10px;
-    color: #aaaaaa;
+    margin-left: 12px;
+    color: @dim;
 }
 
 #custom-notifications.unread {
-    color: #ffffff;
+    color: @purple;
+    text-shadow: 0 0 6px alpha(@purple, 0.8);
 }
 
 #custom-notifications.dnd {
-    color: #555555;
+    color: @off;
 }

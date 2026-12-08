@@ -7,7 +7,8 @@ case $1 in
     temp) cmd=(watch -n 1 sensors) ;;
     *)    exit 1 ;;
 esac
-args=(alacritty --class "sysmon-$1" -e "${cmd[@]}")
+# cyberpunk colors to match the bar (config/alacritty/sysmon.toml)
+args=(alacritty --config-file "$HOME/.dotfiles/config/alacritty/sysmon.toml" --class "sysmon-$1" -e "${cmd[@]}")
 
 # exact full-command match, so nothing else that mentions it gets killed
 pkill -xf -- "${args[*]}" && exit

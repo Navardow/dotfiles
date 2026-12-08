@@ -1,12 +1,75 @@
+/* cyberpunk theme, one piece: the bar is a single translucent strip that fades into the wallpaper
+   (like the desktop stats widget, scripts/desktop-stats.cpp), sections split only by faint
+   dividers, neon on the text itself. The popups (scripts/popup.cpp) and the htop/sensors windows
+   (config/alacritty/sysmon.toml) use the same colors. */
+/* colors come from config/theme/palette.sh (run config/theme/apply after changing them) */
+@import url("palette.css");
+
 * {
     border: none;
     border-radius: 0;
-    font-family: "Ubuntu Nerd Font";
-    font-size: 14px;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    font-weight: 600;
     min-height: 0;
 }
 
+/* baked into the wallpaper, like the desktop widget: no solid backing, only a light shading that
+   fades to nothing, faint scanlines, and a thin line along the bottom */
 window#waybar {
-    background: rgba(0, 0, 0, 0.5);
-    color: rgb(220, 220, 220);
+    background-color: transparent;
+    background-image:
+        repeating-linear-gradient(to bottom, alpha(@cyan, 0.025) 0px, alpha(@cyan, 0.025) 1px,
+                                  transparent 1px, transparent 3px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.45));
+    color: @text;
+    border-bottom: 1px solid alpha(@cyan, 0.18);
+}
+
+/* the whole bar a little see-through, like the widget (its OPACITY) */
+window#waybar > box {
+    opacity: 0.95;
+}
+
+/* every section: no box of its own */
+#workspaces,
+#clock,
+#mpris,
+#traybox,
+#battery {
+    margin: 0;
+    padding: 0 14px;
+    background: transparent;
+}
+
+/* dividers between sections: a faint vertical line */
+#mpris,
+#battery {
+    border-left: 1px solid alpha(@cyan, 0.12);
+}
+
+/* the left section gets the stripe the desktop widget has */
+#workspaces {
+    border-left: 2px solid alpha(@cyan, 0.6);
+}
+
+tooltip {
+    background-color: rgba(8, 6, 26, 0.96);
+    border: 1px solid @cyan;
+    border-radius: 2px;
+    box-shadow: 0 0 8px alpha(@cyan, 0.5);
+    padding: 6px;
+}
+
+tooltip label {
+    color: @text;
+    padding: 2px;
+}
+
+/* critical battery pulses between orange and yellow */
+@keyframes blink {
+    to {
+        color: @yellow;
+        text-shadow: 0 0 6px @yellow;
+    }
 }

@@ -1,20 +1,21 @@
-#workspaces {
-    margin: 3px 5px;
-    padding: 0 5px;
-    background-color: #1a1a1a;
-    border: 1px solid #3a3a3a;
-    border-radius: 10px;
-}
-
+/* the section itself is styled in global.css */
 #workspaces button {
     padding: 0 5px;
     margin: 0 5px;
     background: transparent;
-    color: gray;
+    color: @dim;
+    border-bottom: 2px solid transparent;
+}
+
+#workspaces button:hover {
+    box-shadow: none;
+    color: @purple;
 }
 
 #workspaces button.focused {
-    color: white;
+    color: @cyan;
+    border-bottom: 2px solid @cyan;
+    text-shadow: 0 0 6px alpha(@cyan, 0.9);
 }
 
 /* only show named workspaces: niri's extra (unnamed) workspaces get numeric ids

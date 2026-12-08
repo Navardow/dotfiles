@@ -9,11 +9,11 @@
             "weeks-pos": "right",
             "on-scroll": 1,
             "format": {
-                "months": "<span color='#ffffff'><b>{}</b></span>",
-                "days": "<span color='#aaaaaa'>{}</span>",
-                "weeks": "<span color='#555555'>W{}</span>",
-                "weekdays": "<span color='#ffffff'><b>{}</b></span>",
-                "today": "<span background='#ffffff' color='#000000'><b>{}</b></span>"
+                "months": "<span color='#00f0ff'><b>{}</b></span>",
+                "days": "<span color='#d8dcff'>{}</span>",
+                "weeks": "<span color='#6b6f9a'>W{}</span>",
+                "weekdays": "<span color='#b967ff'><b>{}</b></span>",
+                "today": "<span background='#fcee0a' color='#000000'><b>{}</b></span>"
             }
         },
         // left-click toggles the date; scroll pages the calendar, right-click switches month/year,

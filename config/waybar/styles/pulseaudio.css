@@ -2,9 +2,9 @@
 #pulseaudio {
     margin: 0 0 0 10px;
     padding: 0;
-    color: #aaaaaa;
+    color: @cyan;
 }
 
 #pulseaudio.muted {
-    color: #555555;
+    color: @off;
 }

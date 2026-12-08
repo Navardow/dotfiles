@@ -2,14 +2,15 @@
 #bluetooth {
     margin: 0 0 0 10px;
     padding: 0;
-    color: #aaaaaa;
+    color: @dim;
 }
 
 #bluetooth.connected {
-    color: #ffffff;
+    color: @cyan;
+    text-shadow: 0 0 6px alpha(@cyan, 0.8);
 }
 
 #bluetooth.off,
 #bluetooth.disabled {
-    color: #555555;
+    color: @off;
 }

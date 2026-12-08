@@ -5,12 +5,9 @@
         "~/.dotfiles/config/waybar/modules/battery.jsonc",
         "~/.dotfiles/config/waybar/modules/network.jsonc",
         "~/.dotfiles/config/waybar/modules/pulseaudio.jsonc",
-        "~/.dotfiles/config/waybar/modules/cpu.jsonc",
-        "~/.dotfiles/config/waybar/modules/memory.jsonc",
         "~/.dotfiles/config/waybar/modules/clock.jsonc",
         "~/.dotfiles/config/waybar/modules/mpris.jsonc",
-        "~/.dotfiles/config/waybar/modules/bluetooth.jsonc",
-        "~/.dotfiles/config/waybar/modules/temperature.jsonc"
+        "~/.dotfiles/config/waybar/modules/bluetooth.jsonc"
     ],
 
     "layer": "top", // Waybar at top layer
@@ -18,23 +15,19 @@
     "height": 30, // Waybar height
     "modules-left": ["niri/workspaces"],
     "modules-center": ["clock", "mpris"],
+    // cpu / memory / temperature live in the desktop stats widget (scripts/desktop-stats.cpp)
     "modules-right": [
         "group/traybox",
-        "group/stats",
         "battery"
     ],
-    "group/stats": {
-        "orientation": "horizontal",
-        "modules": ["cpu", "memory", "temperature"]
-    },
     "custom/notifications": {
-        "exec": "~/.dotfiles/config/waybar/scripts/notifications.py status",
+        // runs continuously: redraws on new notifications and slides the unread ones past
+        "exec": "~/.dotfiles/config/waybar/scripts/notifications watch",
         "return-type": "json",
-        "interval": 5,
-        "signal": 9,
-        "on-click": "~/.dotfiles/config/waybar/scripts/notifications.py list",
-        "on-click-right": "~/.dotfiles/config/waybar/scripts/notifications.py dnd",
-        "on-click-middle": "~/.dotfiles/config/waybar/scripts/notifications.py clear"
+        "restart-interval": 5,
+        "on-click": "~/.dotfiles/config/waybar/scripts/notifications list",
+        "on-click-right": "~/.dotfiles/config/waybar/scripts/notifications dnd",
+        "on-click-middle": "~/.dotfiles/config/waybar/scripts/notifications clear"
     },
     "group/traybox": {
         "orientation": "horizontal",

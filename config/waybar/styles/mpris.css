@@ -1,12 +1,8 @@
 #mpris {
-    margin: 3px 5px;
-    padding: 0 12px;
-    color: #aaaaaa;
-    background-color: #1a1a1a;
-    border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    color: @dim;
 }
 
 #mpris.playing {
-    color: #ffffff;
+    color: @blue;
+    text-shadow: 0 0 6px alpha(@blue, 0.8);
 }

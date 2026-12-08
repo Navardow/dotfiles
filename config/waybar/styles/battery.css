@@ -1,31 +1,21 @@
 #battery {
-    margin: 3px 5px;
-    padding: 0 10px;
-    color: #aaaaaa;
-    background-color: #1a1a1a;
-    border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    color: @green;
 }
 
 #battery.charging,
 #battery.plugged,
 #battery.full {
-    color: #ffffff;
+    color: @green;
+    text-shadow: 0 0 6px alpha(@green, 0.8);
 }
 
 #battery.warning:not(.charging) {
-    color: #ffffff;
+    color: @yellow;
 }
 
-/* also used by #temperature.critical in stats.css */
-@keyframes blink {
-    to {
-        color: red;
-    }
-}
-
+/* blink keyframes come from global.css */
 #battery.critical:not(.charging) {
-    color: red;
+    color: @orange;
     animation-name: blink;
     animation-duration: 0.5s;
     animation-timing-function: linear;

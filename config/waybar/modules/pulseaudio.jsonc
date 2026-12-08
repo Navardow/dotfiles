@@ -10,7 +10,7 @@
         },
         "tooltip-format": "{volume}%",
         "scroll-step": 5,
-        "on-click": "python3 ~/.dotfiles/config/waybar/scripts/volume-popup.py toggle",
+        "on-click": "~/.dotfiles/config/waybar/scripts/volume-popup toggle",
         "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "on-click-right": "pavucontrol"
     }

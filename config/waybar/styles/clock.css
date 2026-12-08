@@ -1,21 +1,4 @@
 #clock {
-    margin: 3px 5px;
-    padding: 0 12px;
-    color: #ffffff;
-    font-weight: 500;
-    background-color: #1a1a1a;
-    border: 1px solid #3a3a3a;
-    border-radius: 10px;
-}
-
-tooltip {
-    background-color: #000000;
-    border: 1px solid #2a2a2a;
-    border-radius: 10px;
-    padding: 6px;
-}
-
-tooltip label {
-    color: #ffffff;
-    padding: 2px;
+    color: @cyan;
+    text-shadow: 0 0 6px alpha(@cyan, 0.8);
 }
